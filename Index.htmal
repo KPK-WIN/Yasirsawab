@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jasa App - Login Admin/Staff</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  .hidden { display: none; }
+  button { margin: 5px; }
+  table { border-collapse: collapse; margin-top: 10px; width: 50%; }
+  th, td { border: 1px solid #ccc; padding: 5px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h2>Login</h2>
+
+<div id="loginDiv">
+  <label>Role:</label>
+  <select id="roleSelect" onchange="toggleAdminLogin()">
+    <option value="staff">Staff</option>
+    <option value="admin">Admin</option>
+  </select><br><br>
+
+  <div id="adminLogin" class="hidden">
+    <input type="text" id="adminUsername" placeholder="Username"><br><br>
+    <input type="password" id="adminPassword" placeholder="Password"><br><br>
+  </div>
+
+  <button onclick="login()">Login</button>
+</div>
+
+<div id="adminPanel" class="hidden">
+  <h3>Admin Panel</h3>
+  <input type="text" id="itemName" placeholder="Item Name">
+  <input type="number" id="itemQty" placeholder="Quantity">
+  <button onclick="addItem()">Add / Update Quantity</button>
+</div>
+
+<div id="staffPanel" class="hidden">
+  <h3>Staff Panel</h3>
+  <select id="itemSelect"></select>
+  <input type="number" id="billQty" placeholder="Quantity">
+  <button onclick="createBill()">Create Bill</button>
+</div>
+
+<h3>Items List</h3>
+<table id="itemsTable">
+  <thead>
+    <tr><th>Item</th><th>Quantity</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<h3>Bill History</h3>
+<ul id="billHistory"></ul>
+
+<script>
+let role = '';
+let items = {};
+
+// Admin login credentials
+const adminCredentials = {
+  username: "yasirsawab",
+  password: "Pakistan@22y"
+};
+
+function toggleAdminLogin() {
+  const roleSelect = document.getElementById('roleSelect').value;
+  document.getElementById('adminLogin').classList.toggle('hidden', roleSelect !== 'admin');
+}
+
+function login() {
+  role = document.getElementById('roleSelect').value;
+
+  if(role === 'admin') {
+    const username = document.getElementById('adminUsername').value;
+    const password = document.getElementById('adminPassword').value;
+
+    if(username !== adminCredentials.username || password !== adminCredentials.password) {
+      return alert("Invalid admin credentials!");
+    }
+
+    document.getElementById('adminPanel').classList.remove('hidden');
+    document.getElementById('staffPanel').classList.add('hidden');
+  } else {
+    document.getElementById('staffPanel').classList.remove('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+    updateItemSelect();
+  }
+
+  document.getElementById('loginDiv').classList.add('hidden');
+}
+
+function addItem() {
+  const name = document.getElementById('itemName').value;
+  const qty = parseInt(document.getElementById('itemQty').value);
+  if(!name || isNaN(qty)) return alert("Enter valid name and quantity");
+
+  if(items[name]) {
+    items[name] += qty;
+  } else {
+    items[name] = qty;
+  }
+  updateItemsTable();
+  updateItemSelect();
+}
+
+function updateItemsTable() {
+  const tbody = document.querySelector('#itemsTable tbody');
+  tbody.innerHTML = '';
+  for(const [name, qty] of Object.entries(items)) {
+    tbody.innerHTML += `<tr><td>${name}</td><td>${qty}</td></tr>`;
+  }
+}
+
+function updateItemSelect() {
+  const select = document.getElementById('itemSelect');
+  select.innerHTML = '';
+  for(const name in items) {
+    select.innerHTML += `<option value="${name}">${name}</option>`;
+  }
+}
+
+function createBill() {
+  const name = document.getElementById('itemSelect').value;
+  const qty = parseInt(document.getElementById('billQty').value);
+  if(!name || isNaN(qty)) return alert("Select item and enter quantity");
+
+  if(items[name] < qty) return alert("Not enough stock!");
+
+  items[name] -= qty;
+  updateItemsTable();
+
+  const billList = document.getElementById('billHistory');
+  billList.innerHTML += `<li>${name} - Quantity: ${qty}</li>`;
+}
+</script>
+
+</body>
+</html>
